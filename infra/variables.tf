@@ -1,0 +1,50 @@
+variable "folder_id" {
+  description = "ID каталога Yandex Cloud, в котором создаются ресурсы"
+  type        = string
+}
+
+variable "zone" {
+  description = "Основная зона доступности (там будет ВМ)"
+  type        = string
+  default     = "ru-central1-a"
+}
+
+variable "second_zone" {
+  description = "Вторая зона для балансировщика"
+  type        = string
+  default     = "ru-central1-b"
+}
+
+variable "ssh_allowed_cidrs" {
+  description = "Список адресов, с которых разрешён SSH, например [\"203.0.113.10/32\"]"
+  type        = list(string)
+
+  validation {
+    condition = length(var.ssh_allowed_cidrs) > 0 && alltrue([
+      for c in var.ssh_allowed_cidrs : can(cidrhost(c, 0)) && c != "0.0.0.0/0"
+    ])
+    error_message = "Укажите хотя бы один адрес в формате CIDR (например 203.0.113.10/32) и не открывайте SSH всему интернету (0.0.0.0/0)."
+  }
+}
+
+variable "ssh_public_key_path" {
+  description = "Путь к ПУБЛИЧНОМУ SSH-ключу (файл .pub)"
+  type        = string
+  default     = "~/.ssh/id_ed25519.pub"
+}
+
+variable "repo_url" {
+  description = "Адрес публичного Git-репозитория с приложением (https://github.com/...)"
+  type        = string
+}
+
+variable "repo_ref" {
+  description = "Ветка или тег репозитория"
+  type        = string
+  default     = "main"
+}
+
+variable "static_bucket" {
+  description = "Имя бакета Object Storage со статикой (тот же, что в S3_BUCKET)"
+  type        = string
+}

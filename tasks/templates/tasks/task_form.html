@@ -1,0 +1,10 @@
+{% extends "tasks/base.html" %}
+{% block content %}
+  <form class="card" method="post">
+    <h1>{% if object %}Изменить задачу{% else %}Новая задача{% endif %}</h1>
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Сохранить</button>
+    <a href="{% url 'task-list' %}">Отмена</a>
+  </form>
+{% endblock %}

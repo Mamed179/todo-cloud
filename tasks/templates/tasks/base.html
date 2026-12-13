@@ -1,0 +1,19 @@
+{% load static %}<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Задачи{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'tasks/style.css' %}">
+</head>
+<body>
+  <main>
+    <header>
+      <a class="logo" href="{% url 'task-list' %}">Мои задачи</a>
+      <a class="button" href="{% url 'task-create' %}">+ Новая задача</a>
+    </header>
+    {% for message in messages %}<p class="message">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,19 @@
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px 16px; font-family: system-ui, sans-serif; background: #f6f7fc; color: #1c2033; }
+main { max-width: 640px; margin: 0 auto; }
+header, .tasks li { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+a { color: #3b4fd8; text-decoration: none; }
+.logo { font-size: 1.5rem; font-weight: 700; color: inherit; }
+.button, button { background: #3b4fd8; color: #fff; border: 0; border-radius: 8px; padding: 10px 16px; font: inherit; cursor: pointer; }
+.tasks { list-style: none; padding: 0; }
+.tasks li, .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 10px; box-shadow: 0 1px 3px #0001; overflow-wrap: anywhere; }
+.title { display: block; font-weight: 600; }
+.done .title { text-decoration: line-through; color: #777; }
+small { color: #777; }
+.actions { display: flex; gap: 12px; }
+.danger { color: #c62828; }
+button.danger { background: #c62828; color: #fff; }
+input:not([type=checkbox]), textarea { width: 100%; padding: 8px; font: inherit; border: 1px solid #ccd; border-radius: 6px; }
+label { display: block; margin-bottom: 4px; }
+.message { background: #e3f4e5; padding: 10px 16px; border-radius: 8px; }
+.errorlist { color: #c62828; }

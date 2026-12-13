@@ -1,0 +1,15 @@
+# Скопируйте в terraform.tfvars и заполните. Сам terraform.tfvars в git не попадает.
+folder_id = "b1g..." # ID каталога из консоли
+
+# Адреса, с которых разрешён SSH (каждый + /32). Можно один или несколько.
+ssh_allowed_cidrs = [
+  "203.0.113.10/32",
+  "198.51.100.25/32"
+]
+
+# Публичный SSH-ключ (файл .pub). В Windows путь вида "C:/Users/ИМЯ/.ssh/id_ed25519.pub"
+ssh_public_key_path = "C:/Users/ИМЯ/.ssh/id_ed25519.pub"
+
+repo_url      = "https://github.com/ВАШ_ЛОГИН/todo-cloud.git"
+repo_ref      = "main"
+static_bucket = "имя-вашего-бакета"

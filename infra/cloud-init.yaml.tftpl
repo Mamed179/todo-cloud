@@ -1,0 +1,85 @@
+#cloud-config
+# Первичная настройка ВМ: пользователь, nginx, приложение Django (gunicorn).
+# Секретов здесь нет: ключ Django генерируется на самой ВМ.
+disable_root: true
+ssh_pwauth: false
+
+users:
+  - name: vmadmin
+    shell: /bin/bash
+    lock_passwd: true
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    ssh_authorized_keys:
+      - ${ssh_public_key}
+
+package_update: true
+packages:
+  - nginx
+  - git
+  - python3-venv
+  - python3-pip
+
+write_files:
+  - path: /etc/nginx/conf.d/todo.conf
+    permissions: "0644"
+    content: |
+      server {
+        listen 80 default_server;
+        server_name _;
+        location / {
+          proxy_pass http://127.0.0.1:8000;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+        }
+      }
+  - path: /etc/systemd/system/todo.service
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=Todo Django app (gunicorn)
+      After=network.target
+
+      [Service]
+      User=todo
+      WorkingDirectory=/opt/todo
+      EnvironmentFile=/etc/todo.env
+      ExecStart=/opt/todo/.venv/bin/gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers 2
+      Restart=always
+
+      [Install]
+      WantedBy=multi-user.target
+  - path: /usr/local/bin/todo-deploy.sh
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      id todo >/dev/null 2>&1 || useradd --system --home /opt/todo --shell /usr/sbin/nologin todo
+      rm -rf /opt/todo
+      git clone --depth 1 --branch "${repo_ref}" "${repo_url}" /opt/todo
+      python3 -m venv /opt/todo/.venv
+      /opt/todo/.venv/bin/pip install -r /opt/todo/requirements.txt
+      mkdir -p /var/lib/todo
+      if [ ! -f /etc/todo.env ]; then
+        cat > /etc/todo.env <<ENV
+      DJANGO_DEBUG=0
+      DJANGO_SECRET_KEY=$(openssl rand -hex 32)
+      DJANGO_ALLOWED_HOSTS=*
+      DJANGO_DB_PATH=/var/lib/todo/db.sqlite3
+      S3_BUCKET=${static_bucket}
+      ENV
+        chown root:todo /etc/todo.env
+        chmod 640 /etc/todo.env
+      fi
+      chown -R todo:todo /var/lib/todo
+      set -a; . /etc/todo.env; set +a
+      cd /opt/todo
+      sudo -E -u todo /opt/todo/.venv/bin/python manage.py migrate --noinput
+      systemctl daemon-reload
+      systemctl enable --now todo
+      rm -f /etc/nginx/sites-enabled/default
+      systemctl restart nginx
+
+runcmd:
+  - [/usr/local/bin/todo-deploy.sh]
