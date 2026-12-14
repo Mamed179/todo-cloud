@@ -13,7 +13,7 @@ users:
       - ${ssh_public_key}
 
 write_files:
-  - path: /etc/nginx/conf.d/todo.conf
+  - path: /usr/local/share/todo-nginx.conf
     permissions: "0644"
     content: |
       server {
@@ -63,6 +63,11 @@ write_files:
       clone_app() { rm -rf /opt/todo && git clone --depth 1 --branch "${repo_ref}" "${repo_url}" /opt/todo; }
 
       retry install_packages
+      # Конфиг nginx кладём ПОСЛЕ установки пакета и убираем сайт по умолчанию,
+      # иначе два default_server на порту 80 не дают nginx запуститься
+      rm -f /etc/nginx/sites-enabled/default
+      cp /usr/local/share/todo-nginx.conf /etc/nginx/conf.d/todo.conf
+      nginx -t
       id todo >/dev/null 2>&1 || useradd --system --home /opt/todo --shell /usr/sbin/nologin todo
       retry clone_app
       python3 -m venv /opt/todo/.venv
