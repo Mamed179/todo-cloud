@@ -17,3 +17,4 @@ input:not([type=checkbox]), textarea { width: 100%; padding: 8px; font: inherit;
 label { display: block; margin-bottom: 4px; }
 .message { background: #e3f4e5; padding: 10px 16px; border-radius: 8px; }
 .errorlist { color: #c62828; }
+.message.warn { background: #fff3cd; }

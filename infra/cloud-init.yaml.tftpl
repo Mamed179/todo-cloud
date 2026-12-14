@@ -12,13 +12,6 @@ users:
     ssh_authorized_keys:
       - ${ssh_public_key}
 
-package_update: true
-packages:
-  - nginx
-  - git
-  - python3-venv
-  - python3-pip
-
 write_files:
   - path: /etc/nginx/conf.d/todo.conf
     permissions: "0644"
@@ -55,11 +48,25 @@ write_files:
     content: |
       #!/bin/bash
       set -euo pipefail
+      export DEBIAN_FRONTEND=noninteractive
+
+      # Сеть и зеркала при первом запуске бывают недоступны, поэтому повторяем
+      retry() {
+        for i in 1 2 3 4 5; do
+          "$@" && return 0
+          echo "Команда не удалась (попытка $i): $*"
+          sleep 20
+        done
+        return 1
+      }
+      install_packages() { apt-get update && apt-get install -y nginx git python3-venv python3-pip; }
+      clone_app() { rm -rf /opt/todo && git clone --depth 1 --branch "${repo_ref}" "${repo_url}" /opt/todo; }
+
+      retry install_packages
       id todo >/dev/null 2>&1 || useradd --system --home /opt/todo --shell /usr/sbin/nologin todo
-      rm -rf /opt/todo
-      git clone --depth 1 --branch "${repo_ref}" "${repo_url}" /opt/todo
+      retry clone_app
       python3 -m venv /opt/todo/.venv
-      /opt/todo/.venv/bin/pip install -r /opt/todo/requirements.txt
+      retry /opt/todo/.venv/bin/pip install -r /opt/todo/requirements.txt
       mkdir -p /var/lib/todo
       if [ ! -f /etc/todo.env ]; then
         cat > /etc/todo.env <<ENV
@@ -68,6 +75,8 @@ write_files:
       DJANGO_ALLOWED_HOSTS=*
       DJANGO_DB_PATH=/var/lib/todo/db.sqlite3
       S3_BUCKET=${static_bucket}
+      YDB_ENDPOINT=${ydb_endpoint}
+      YDB_DATABASE=${ydb_database}
       ENV
         chown root:todo /etc/todo.env
         chmod 640 /etc/todo.env

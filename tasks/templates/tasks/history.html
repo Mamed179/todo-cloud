@@ -1,0 +1,20 @@
+{% extends "tasks/base.html" %}
+{% block title %}История{% endblock %}
+{% block content %}
+  <h1>История действий</h1>
+  <p><small>Записи хранятся в YDB Serverless.</small></p>
+  {% if error %}<p class="message warn">{{ error }}</p>{% endif %}
+  <ul class="tasks">
+    {% for e in entries %}
+      <li>
+        <div>
+          <span class="title">{{ e.title }}</span>
+          <small>{{ e.created_at|date:"d.m.Y H:i:s" }} · задача №{{ e.task_id }}</small>
+        </div>
+        <span>{% if e.action == "create" %}создана{% elif e.action == "update" %}изменена{% elif e.action == "delete" %}удалена{% else %}{{ e.action }}{% endif %}</span>
+      </li>
+    {% empty %}
+      {% if not error %}<li>Записей пока нет.</li>{% endif %}
+    {% endfor %}
+  </ul>
+{% endblock %}

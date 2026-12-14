@@ -67,7 +67,7 @@ Linux / macOS: `export S3_BUCKET=...`, команды те же через `.ven
 
 ## Виртуальная машина (Terraform + cloud-init)
 
-`infra/vm.tf` создаёт ВМ Ubuntu 24.04 (2 vCPU, 4 ГБ, диск 20 ГБ network-ssd, постоянный публичный IPv4).
+`infra/vm.tf` создаёт ВМ Ubuntu 24.04 (2 vCPU, 4 ГБ, диск 20 ГБ network-ssd, публичный IPv4 (без резервирования)).
 `infra/cloud-init.yaml.tftpl` при первом запуске ставит nginx, скачивает проект из Git (`repo_url`),
 запускает Django через gunicorn (systemd-сервис `todo`) и генерирует `DJANGO_SECRET_KEY` на самой ВМ.
 Статика берётся из бакета `static_bucket`. Секретов в user-data нет.
@@ -77,3 +77,16 @@ Linux / macOS: `export S3_BUCKET=...`, команды те же через `.ven
     ssh vmadmin@<public_ip>
     cloud-init status --wait
     curl -fsS http://localhost/health
+
+## Балансировщик (ALB)
+
+`infra/alb.tf`: целевая группа (ВМ), бэкенд с проверкой `GET /health`, HTTP-роутер и балансировщик
+в двух зонах на порту 80. Адрес сайта: `terraform output alb_public_ip`, открыть `http://<адрес>`.
+
+## Serverless: YDB Serverless (журнал действий)
+
+`infra/serverless.tf` создаёт базу YDB Serverless `todo-journal`, сервисный аккаунт ВМ `todo-vm-sa`
+и выдаёт ему роль `ydb.editor`. Приложение (`tasks/journal.py`) пишет в таблицу `task_journal`
+события create / update / delete, страница `/history/` читает их из YDB.
+Вход в YDB идёт по токену сервиса метаданных ВМ, ключей в проекте нет.
+Если YDB не настроена (локальный запуск), журнал отключён, остальное приложение работает.

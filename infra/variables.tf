@@ -10,9 +10,9 @@ variable "zone" {
 }
 
 variable "second_zone" {
-  description = "Вторая зона для балансировщика"
+  description = "Вторая зона для балансировщика (ru-central1-b для новых ресурсов недоступна)"
   type        = string
-  default     = "ru-central1-b"
+  default     = "ru-central1-d"
 }
 
 variable "ssh_allowed_cidrs" {
@@ -47,4 +47,21 @@ variable "repo_ref" {
 variable "static_bucket" {
   description = "Имя бакета Object Storage со статикой (тот же, что в S3_BUCKET)"
   type        = string
+}
+
+variable "disk_type" {
+  description = "Тип загрузочного диска ВМ: network-ssd (по гайду) или network-hdd, если SSD в зоне закончился"
+  type        = string
+  default     = "network-ssd"
+
+  validation {
+    condition     = contains(["network-ssd", "network-hdd"], var.disk_type)
+    error_message = "Допустимые значения: network-ssd или network-hdd."
+  }
+}
+
+variable "alb_two_zones" {
+  description = "Разместить балансировщик в двух зонах (true) или в одной (false)"
+  type        = bool
+  default     = false
 }

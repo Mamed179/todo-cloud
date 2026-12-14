@@ -13,3 +13,6 @@ ssh_public_key_path = "C:/Users/ИМЯ/.ssh/id_ed25519.pub"
 repo_url      = "https://github.com/ВАШ_ЛОГИН/todo-cloud.git"
 repo_ref      = "main"
 static_bucket = "имя-вашего-бакета"
+
+# Если в зоне закончились SSD-диски, раскомментируйте:
+# disk_type = "network-hdd"

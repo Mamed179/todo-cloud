@@ -30,3 +30,24 @@ class CrudTests(TestCase):
 
     def test_health(self):
         self.assertEqual(self.client.get("/health").json(), {"status": "ok"})
+
+
+class JournalTests(TestCase):
+    def test_crud_writes_journal(self):
+        from unittest import mock
+
+        with mock.patch("tasks.views.journal.record") as record:
+            self.client.post(reverse("task-create"), {"title": "A"})
+            task = Task.objects.get()
+            self.client.post(reverse("task-update", args=[task.pk]), {"title": "B"})
+            pk = task.pk
+            self.client.post(reverse("task-delete", args=[task.pk]))
+        self.assertEqual(
+            [c.args for c in record.call_args_list],
+            [("create", pk, "A"), ("update", pk, "B"), ("delete", pk, "B")],
+        )
+
+    def test_history_without_ydb_shows_notice(self):
+        response = self.client.get(reverse("history"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "не подключён")

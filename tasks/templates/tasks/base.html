@@ -10,7 +10,10 @@
   <main>
     <header>
       <a class="logo" href="{% url 'task-list' %}">Мои задачи</a>
-      <a class="button" href="{% url 'task-create' %}">+ Новая задача</a>
+      <span class="actions">
+        <a href="{% url 'history' %}">История</a>
+        <a class="button" href="{% url 'task-create' %}">+ Новая задача</a>
+      </span>
     </header>
     {% for message in messages %}<p class="message">{{ message }}</p>{% endfor %}
     {% block content %}{% endblock %}

@@ -11,8 +11,8 @@ resource "yandex_vpc_subnet" "zone_a" {
   v4_cidr_blocks = ["10.10.1.0/24"]
 }
 
-resource "yandex_vpc_subnet" "zone_b" {
-  name           = "todo-subnet-b"
+resource "yandex_vpc_subnet" "second" {
+  name           = "todo-subnet-2"
   zone           = var.second_zone
   network_id     = yandex_vpc_network.main.id
   v4_cidr_blocks = ["10.10.2.0/24"]

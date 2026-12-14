@@ -5,20 +5,14 @@ data "yandex_compute_image" "ubuntu" {
   folder_id = "standard-images"
 }
 
-# Постоянный публичный адрес: не меняется при остановке и запуске ВМ.
-resource "yandex_vpc_address" "vm" {
-  name = "todo-vm-ip"
-
-  external_ipv4_address {
-    zone_id = var.zone
-  }
-}
-
 resource "yandex_compute_instance" "app" {
   name        = "todo-app"
   hostname    = "todo-app"
   platform_id = "standard-v3"
   zone        = var.zone
+
+  # Сервисный аккаунт нужен приложению для доступа к YDB
+  service_account_id = yandex_iam_service_account.vm.id
 
   resources {
     cores  = 2
@@ -29,15 +23,16 @@ resource "yandex_compute_instance" "app" {
     initialize_params {
       image_id = data.yandex_compute_image.ubuntu.id
       size     = 20
-      type     = "network-ssd"
+      type     = var.disk_type
     }
   }
 
   network_interface {
     subnet_id          = yandex_vpc_subnet.zone_a.id
     security_group_ids = [yandex_vpc_security_group.vm.id]
-    nat                = true
-    nat_ip_address     = yandex_vpc_address.vm.external_ipv4_address[0].address
+    # Обычный (не зарезервированный) публичный IP: может смениться,
+    # если ВМ остановить и запустить.
+    nat = true
   }
 
   metadata = {
@@ -46,6 +41,11 @@ resource "yandex_compute_instance" "app" {
       repo_url       = var.repo_url
       repo_ref       = var.repo_ref
       static_bucket  = var.static_bucket
+      ydb_endpoint   = yandex_ydb_database_serverless.journal.ydb_api_endpoint
+      ydb_database   = yandex_ydb_database_serverless.journal.database_path
     })
   }
+
+  # Роль должна быть выдана до запуска приложения
+  depends_on = [yandex_resourcemanager_folder_iam_member.vm_ydb_editor]
 }
