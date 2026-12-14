@@ -40,7 +40,7 @@ resource "yandex_compute_instance" "app" {
       ssh_public_key = trimspace(file(pathexpand(var.ssh_public_key_path)))
       repo_url       = var.repo_url
       repo_ref       = var.repo_ref
-      static_bucket  = var.static_bucket
+      static_bucket  = yandex_storage_bucket.static.bucket
       ydb_endpoint   = yandex_ydb_database_serverless.journal.ydb_api_endpoint
       ydb_database   = yandex_ydb_database_serverless.journal.database_path
     })

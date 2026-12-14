@@ -12,7 +12,8 @@ ssh_public_key_path = "C:/Users/ИМЯ/.ssh/id_ed25519.pub"
 
 repo_url      = "https://github.com/ВАШ_ЛОГИН/todo-cloud.git"
 repo_ref      = "main"
-static_bucket = "имя-вашего-бакета"
+# Новый бакет для статики (его создаст Terraform), имя уникальное во всём Yandex Cloud
+static_bucket = "todo-ГРУППА-ФАМИЛИЯ-static"
 
 # Если в зоне закончились SSD-диски, раскомментируйте:
 # disk_type = "network-hdd"

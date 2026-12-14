@@ -32,3 +32,8 @@ output "private_ip" {
 output "ydb_database_path" {
   value = yandex_ydb_database_serverless.journal.database_path
 }
+
+output "static_url" {
+  description = "Адрес файла стилей в Object Storage"
+  value       = "https://${yandex_storage_bucket.static.bucket}.storage.yandexcloud.net/static/tasks/style.css"
+}

@@ -45,8 +45,13 @@ variable "repo_ref" {
 }
 
 variable "static_bucket" {
-  description = "Имя бакета Object Storage со статикой (тот же, что в S3_BUCKET)"
+  description = "Имя бакета Object Storage со статикой. Бакет создаёт Terraform, имя должно быть уникальным во всём Yandex Cloud"
   type        = string
+
+  validation {
+    condition     = can(regex("^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$", var.static_bucket))
+    error_message = "Имя бакета: 3-63 символа, строчные латинские буквы, цифры и дефисы."
+  }
 }
 
 variable "disk_type" {
