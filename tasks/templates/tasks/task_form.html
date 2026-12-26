@@ -1,10 +1,59 @@
 {% extends "tasks/base.html" %}
+{% block title %}{% if object %}Изменить задачу{% else %}Новая задача{% endif %}{% endblock %}
 {% block content %}
-  <form class="card" method="post">
-    <h1>{% if object %}Изменить задачу{% else %}Новая задача{% endif %}</h1>
+  <a class="back-link" href="{% url 'task-list' %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+    К списку задач
+  </a>
+
+  <form class="card form-card" method="post">
+    <div class="form-head">
+      <span class="form-icon" aria-hidden="true">
+        {% if object %}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+        {% else %}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        {% endif %}
+      </span>
+      <div>
+        <h1>{% if object %}Изменить задачу{% else %}Новая задача{% endif %}</h1>
+        <p class="subtitle">{% if object %}Обновите детали и сохраните изменения.{% else %}Опишите задачу и при желании укажите срок.{% endif %}</p>
+      </div>
+    </div>
+
     {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Сохранить</button>
-    <a href="{% url 'task-list' %}">Отмена</a>
+    {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors }}</div>{% endif %}
+
+    <div class="field">
+      <label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+      {{ form.title }}
+      {% if form.title.errors %}{{ form.title.errors }}{% endif %}
+    </div>
+
+    <div class="field">
+      <label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+      {{ form.description }}
+      {% if form.description.errors %}{{ form.description.errors }}{% endif %}
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="{{ form.due_date.id_for_label }}">{{ form.due_date.label }}</label>
+        {{ form.due_date }}
+        {% if form.due_date.errors %}{{ form.due_date.errors }}{% endif %}
+      </div>
+      <label class="checkbox-field" for="{{ form.is_done.id_for_label }}">
+        {{ form.is_done }}
+        <span class="checkbox-text">
+          <span class="checkbox-title">{{ form.is_done.label }}</span>
+          <span class="checkbox-hint">Отметьте, если задача уже сделана</span>
+        </span>
+      </label>
+    </div>
+
+    <div class="form-actions">
+      <button class="button button-primary" type="submit">Сохранить</button>
+      <a class="button button-ghost" href="{% url 'task-list' %}">Отмена</a>
+    </div>
   </form>
 {% endblock %}

@@ -1,20 +1,37 @@
 {% extends "tasks/base.html" %}
 {% block title %}История{% endblock %}
 {% block content %}
-  <h1>История действий</h1>
-  <p><small>Записи хранятся в YDB Serverless.</small></p>
+  <section class="hero">
+    <div>
+      <h1>История действий</h1>
+      <p class="subtitle">Записи хранятся в YDB Serverless.</p>
+    </div>
+  </section>
+
   {% if error %}<p class="message warn">{{ error }}</p>{% endif %}
-  <ul class="tasks">
-    {% for e in entries %}
-      <li>
-        <div>
-          <span class="title">{{ e.title }}</span>
-          <small>{{ e.created_at|date:"d.m.Y H:i:s" }} · задача №{{ e.task_id }}</small>
-        </div>
-        <span>{% if e.action == "create" %}создана{% elif e.action == "update" %}изменена{% elif e.action == "delete" %}удалена{% else %}{{ e.action }}{% endif %}</span>
-      </li>
-    {% empty %}
-      {% if not error %}<li>Записей пока нет.</li>{% endif %}
-    {% endfor %}
-  </ul>
+
+  {% if entries %}
+    <ol class="timeline">
+      {% for e in entries %}
+        <li class="timeline-item">
+          <span class="timeline-dot{% if e.action == 'create' %} timeline-dot-create{% elif e.action == 'update' %} timeline-dot-update{% elif e.action == 'delete' %} timeline-dot-delete{% endif %}" aria-hidden="true"></span>
+          <div class="timeline-body">
+            <div class="timeline-top">
+              <span class="title">{{ e.title }}</span>
+              <span class="badge{% if e.action == 'create' %} badge-create{% elif e.action == 'update' %} badge-update{% elif e.action == 'delete' %} badge-delete{% else %} badge-other{% endif %}">{% if e.action == "create" %}создана{% elif e.action == "update" %}изменена{% elif e.action == "delete" %}удалена{% else %}{{ e.action }}{% endif %}</span>
+            </div>
+            <small>{{ e.created_at|date:"d.m.Y H:i:s" }} · задача №{{ e.task_id }}</small>
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+  {% elif not error %}
+    <div class="empty-state">
+      <div class="empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+      </div>
+      <h2>Записей пока нет</h2>
+      <p>Создайте, измените или удалите задачу — событие появится в журнале.</p>
+    </div>
+  {% endif %}
 {% endblock %}

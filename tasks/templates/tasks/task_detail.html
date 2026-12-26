@@ -1,15 +1,56 @@
 {% extends "tasks/base.html" %}
 {% block title %}{{ task.title }}{% endblock %}
 {% block content %}
-  <article class="card">
+  <a class="back-link" href="{% url 'task-list' %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+    К списку задач
+  </a>
+
+  <article class="card detail-card">
+    <div class="task-meta">
+      {% if task.is_done %}
+        <span class="badge badge-done">Выполнена</span>
+      {% else %}
+        <span class="badge badge-progress">В работе</span>
+      {% endif %}
+    </div>
     <h1>{{ task.title }}</h1>
-    <p>{{ task.description|default:"Без описания"|linebreaksbr }}</p>
-    <p>Статус: {% if task.is_done %}выполнена{% else %}в работе{% endif %}</p>
-    <p>Срок: {{ task.due_date|date:"d.m.Y"|default:"не задан" }}</p>
-    <p><small>Создана {{ task.created_at|date:"d.m.Y H:i" }}</small></p>
-    <p class="actions">
-      <a href="{% url 'task-update' task.pk %}">Изменить</a>
-      <a class="danger" href="{% url 'task-delete' task.pk %}">Удалить</a>
-    </p>
+
+    <div class="detail-description">{{ task.description|default:"Без описания"|linebreaksbr }}</div>
+
+    <dl class="detail-grid">
+      <div class="detail-item">
+        <dt>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Срок
+        </dt>
+        <dd>{{ task.due_date|date:"d.m.Y"|default:"не задан" }}</dd>
+      </div>
+      <div class="detail-item">
+        <dt>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          Создана
+        </dt>
+        <dd>{{ task.created_at|date:"d.m.Y H:i" }}</dd>
+      </div>
+      <div class="detail-item">
+        <dt>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg>
+          Статус
+        </dt>
+        <dd>{% if task.is_done %}выполнена{% else %}в работе{% endif %}</dd>
+      </div>
+    </dl>
+
+    <div class="detail-actions">
+      <a class="button button-primary" href="{% url 'task-update' task.pk %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+        Изменить
+      </a>
+      <a class="button button-danger-ghost" href="{% url 'task-delete' task.pk %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg>
+        Удалить
+      </a>
+    </div>
   </article>
 {% endblock %}
