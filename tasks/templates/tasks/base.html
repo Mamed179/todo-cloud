@@ -3,20 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Задачи{% endblock %}</title>
+  <title>{% block title %}Задачи{% endblock %} — Мои задачи</title>
   <link rel="stylesheet" href="{% static 'tasks/style.css' %}">
 </head>
 <body>
-  <main>
-    <header>
-      <a class="logo" href="{% url 'task-list' %}">Мои задачи</a>
-      <span class="actions">
-        <a href="{% url 'history' %}">История</a>
-        <a class="button" href="{% url 'task-create' %}">+ Новая задача</a>
-      </span>
+  <div class="bg-decor" aria-hidden="true">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+    <span class="blob blob-3"></span>
+  </div>
+
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="{% url 'task-list' %}">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </span>
+        <span class="brand-text">Мои задачи</span>
+      </a>
+      <nav class="nav" aria-label="Основная навигация">
+        <a class="nav-link{% if request.resolver_match.url_name == 'history' %} is-active{% endif %}" href="{% url 'history' %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+          История
+        </a>
+        <a class="button button-primary" href="{% url 'task-create' %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Новая задача
+        </a>
+      </nav>
     </header>
-    {% for message in messages %}<p class="message">{{ message }}</p>{% endfor %}
-    {% block content %}{% endblock %}
-  </main>
+
+    {% if messages %}
+      <div class="toasts" role="status">
+        {% for message in messages %}<p class="message">{{ message }}</p>{% endfor %}
+      </div>
+    {% endif %}
+
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
 </body>
 </html>
